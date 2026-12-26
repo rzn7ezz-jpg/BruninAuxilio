@@ -1,0 +1,21 @@
+name: Build IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned IPA
+        run: |
+          unzip -o BruninAuxilio-Xcode.zip -d src
+          xcodebuild -project src/BruninAuxilioXcode/BruninAuxilio.xcodeproj -scheme BruninAuxilio -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BruninAuxilio.app Payload/
+          zip -r BruninAuxilio.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BruninAuxilio-ipa
+          path: BruninAuxilio.ipa
